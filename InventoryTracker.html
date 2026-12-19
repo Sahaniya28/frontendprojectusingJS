@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INVENTORY /STOCK TRACKER</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="m-0 p-0 bg-gray-50">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <div class="h-[50px] bg-blue-300 flex justify-center items-center">
+            <h1 class="text-2xl font-bold">Inventory / Stock Tracker</h1>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="m-5 min-h-[120px] rounded-lg shadow-[0px_0px_10px_black] flex flex-wrap justify-center items-center gap-[30px] p-10 bg-blue-300">
+            <div class="h-20 flex items-center">
+                <input type="date" id="date-input" class="h-10 px-3 rounded border border-gray-300 bg-white">
+            </div>
+            <div class="h-20 flex items-center">
+                <input type="text" id="item-input" placeholder="Enter Item Name" class="h-10 px-3 rounded border border-gray-300 bg-white">
+            </div>
+            <div class="h-20 flex items-center">
+                <input type="number" id="qty-input" placeholder="Enter Quantity" class="h-10 px-3 rounded border border-gray-300 bg-white">
+            </div>
+            <div class="h-20 flex items-center">
+                <select id="select-type" class="w-[220px] h-10 px-3 rounded border border-gray-300 bg-white">
+                    <option value="">Select Stock Type</option>
+                    <option value="in">Stock In</option>
+                    <option value="out">Stock Out</option>
+                </select>
+            </div>
+            <div class="flex items-center">
+                <button onclick="addRow()" class="w-[50px] h-[50px] rounded-full bg-blue-200 text-black border-none transition-all duration-300 hover:bg-blue-500 hover:text-white flex items-center justify-center cursor-pointer shadow">
+                    <span class="text-2xl font-bold leading-none">+</span>
+                </button>
+            </div>
+        </div> <!-- closes Input Bar properly -->
+
+        <!-- Cards Container -->
+        <div class="min-h-[150px] m-5 flex flex-wrap justify-between gap-4 p-5">
+            <!-- Card 1 -->
+            <div class="w-[320px] p-5 bg-blue-300 shadow-[0px_0px_10px_black] rounded">
+                <h4 class="text-xl font-semibold mb-2">Total Stock In</h4>
+                <h3 class="text-2xl font-bold"><span id="tin">0</span> units</h3>
+            </div>
+            <!-- Card 2 -->
+            <div class="w-[320px] p-5 bg-blue-300 shadow-[0px_0px_10px_black] rounded">
+                <h4 class="text-xl font-semibold mb-2">Total Stock Out</h4>
+                <h3 class="text-2xl font-bold"><span id="tout">0</span> units</h3>
+            </div>
+            <!-- Card 3 -->
+            <div class="w-[320px] p-5 bg-blue-300 shadow-[0px_0px_10px_black] rounded">
+                <h4 class="text-xl font-semibold mb-2">Current Stock</h4>
+                <h3 class="text-2xl font-bold"><span id="tcur">0</span> units</h3>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="h-fit m-5 p-5">
+            <table id="stock-table" class="w-full bg-blue-300 border-2 border-black border-collapse">
+                <thead>
+                    <tr>
+                        <th class="border border-black p-2 text-center">Date</th>
+                        <th class="border border-black p-2 text-center">Item Name</th>
+                        <th class="border border-black p-2 text-center">Stock Type</th>
+                        <th class="border border-black p-2 text-center">Quantity</th>
+                        <th class="border border-black p-2 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</body>
+<script>
+    let stockTable=document.getElementById("stock-table").getElementsByTagName("tbody")[0]
+    let stockEntries = JSON.parse(localStorage.getItem("stockEntries")) || []
+    // save entires array to browser localstorage
+    function saveData() {
+        localStorage.setItem("stockEntries", JSON.stringify(stockEntries))
+    }
+    function addRow(){
+        let dateInput=document.getElementById("date-input").value
+        let itemInput=document.getElementById("item-input").value.trim()
+        let qtyInput = document.getElementById("qty-input").value
+        let typeInput = document.getElementById("select-type").value
+
+        if (!dateInput || !itemInput || !qtyInput || parseInt(qtyInput) <= 0 || !typeInput) {
+        alert("Please enter a valid date, item name, quantity, and stock type.")
+        return
+    }
+        let qty = parseInt(qtyInput)
+        let id = Date.now()
+        stockEntries.push({ id: id, date: dateInput, item: itemInput, type: typeInput, qty: qty })
+        saveData()
+
+        let row = document.createElement("tr")
+
+        let dateCell = document.createElement("td")
+        dateCell.innerText = dateInput;
+        dateCell.className = "border border-black p-2 text-center"
+
+        let itemCell = document.createElement("td")
+        itemCell.innerText = itemInput;
+        itemCell.className = "border border-black p-2 text-center"
+
+        let typeCell = document.createElement("td")
+        typeCell.innerText = typeInput === "in" ? "Stock In" : "Stock Out"
+        typeCell.className = "border border-black p-2 text-center"
+
+        let qtyCell = document.createElement("td")
+        qtyCell.innerText = qty
+        qtyCell.className = "border border-black p-2 text-center"
+
+        let actionCell = document.createElement("td")
+        actionCell.className = "border border-black p-2 text-center"
+
+        let deleteBtn = document.createElement("button")
+        deleteBtn.innerText = "Delete"
+        deleteBtn.className = "bg-red-500 hover:bg-red-700 text-white px-3 py-1 rounded cursor-pointer transition"
+        deleteBtn.onclick = () => deleteRow(row, qty, typeInput, id)
+
+        actionCell.appendChild(deleteBtn)
+
+        row.appendChild(dateCell)
+        row.appendChild(itemCell)
+        row.appendChild(typeCell)
+        row.appendChild(qtyCell)
+        row.appendChild(actionCell)
+
+        stockTable.appendChild(row)
+        let totalInEl = document.getElementById("tin")
+        let totalOutEl = document.getElementById("tout")
+        let currentStockEl = document.getElementById("tcur")
+
+        if (typeInput === "in") {
+            totalInEl.innerText = parseInt(totalInEl.innerText) + qty
+            currentStockEl.innerText = parseInt(currentStockEl.innerText) + qty
+        } else if (typeInput === "out") {
+            totalOutEl.innerText = parseInt(totalOutEl.innerText) + qty
+            currentStockEl.innerText = parseInt(currentStockEl.innerText) - qty
+        }
+
+       // Clear the inputs
+        document.getElementById("date-input").value = ""
+        document.getElementById("item-input").value = ""
+        document.getElementById("qty-input").value = ""
+        document.getElementById("select-type").value = ""
+        
+    }
+    function deleteRow(row, qty, type, id) {
+    let totalInEl = document.getElementById("tin")
+    let totalOutEl = document.getElementById("tout")
+    let currentStockEl = document.getElementById("tcur")
+
+    if (type === "in") {
+        totalInEl.innerText = parseInt(totalInEl.innerText) - qty
+        currentStockEl.innerText = parseInt(currentStockEl.innerText) - qty
+    } else if (type === "out") {
+        totalOutEl.innerText = parseInt(totalOutEl.innerText) - qty
+        currentStockEl.innerText = parseInt(currentStockEl.innerText) + qty
+    }
+    stockEntries = stockEntries.filter(entry => entry.id !== id)
+    saveData()
+    row.remove()
+    
+}
+    stockEntries.forEach(entry => {
+    stockTable.innerHTML += `<tr class="text-center"><td class="border border-black p-2">${entry.date}</td><td class="border border-black p-2">${entry.item}</td><td class="border border-black p-2">${entry.type === "in" ? "Stock In" : "Stock Out"}</td><td class="border border-black p-2">${entry.qty}</td><td class="border border-black p-2"><button onclick="deleteRow(this.parentElement.parentElement, ${entry.qty}, '${entry.type}', ${entry.id})" class="bg-red-500 hover:bg-red-700 text-white px-3 py-1 rounded">Delete</button></td></tr>`
+
+    document.getElementById(entry.type === "in" ? "tin" : "tout").innerText = parseInt(document.getElementById(entry.type === "in" ? "tin" : "tout").innerText) + entry.qty
+    document.getElementById("tcur").innerText = parseInt(document.getElementById("tcur").innerText) + (entry.type === "in" ? entry.qty : -entry.qty)
+})
+</script>
+</html>
